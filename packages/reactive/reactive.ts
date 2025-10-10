@@ -1,5 +1,5 @@
 import baseHandler from './baseHandler.js'
-const reactiveMap = new WeakMap<object, any>()
+export const reactiveMap = new WeakMap<object, any>()
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function reactive(obj: any) {
     return createReactive(obj, baseHandler, reactiveMap)
@@ -18,6 +18,7 @@ function createReactive(
     // 如果没有就新建一个
     const proxy = new Proxy(obj, baseHandler)
     //并加入缓存
-    proxymap.set(obj, proxy)
+    proxymap.set(obj, new Map())
+    
     return proxy
 }
