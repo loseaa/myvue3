@@ -1,4 +1,5 @@
 export let activeEffect: ReactiveEffect | null = null
+import { Dep } from './dep.js'
 import { reactiveMap } from './reactive.js'
 import { isArray } from '@myvue3/shares'
 
@@ -11,7 +12,7 @@ export function track(target: object, key: string | symbol) {
     }
     let deps = depsMap.get(key)
     if (!deps) {
-        deps = new Set<ReactiveEffect>()
+        deps = new Dep().subscribers
         depsMap.set(key, deps)
     }
     deps.add(activeEffect)
@@ -30,8 +31,7 @@ function trigereffect(effect: ReactiveEffect) {
 }
 
 export function triger(target: object, key: string | symbol) {
-    
-    
+
     const depsMap = reactiveMap.get(target)
     if (!depsMap) return
     const deps = depsMap.get(key)
@@ -40,14 +40,20 @@ export function triger(target: object, key: string | symbol) {
 
 }
 
-class ReactiveEffect {
+export class ReactiveEffect {
     private _fn: Function
-    constructor(fn: Function) {
+    private scheduler?:Function|undefined
+    constructor(fn: Function,scheduler?:Function) {
         this._fn = fn
+        this.scheduler=scheduler
     }
     run() {
         activeEffect = this
-        return this._fn()
+        console.log(activeEffect);
+        
+        let res= this._fn()
+        this.scheduler?.()
+        return res
     }
 }
 

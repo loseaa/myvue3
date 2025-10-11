@@ -1,7 +1,11 @@
+import { isObject } from '@myvue3/shares'
 import baseHandler from './baseHandler.js'
 export const reactiveMap = new WeakMap<object, any>()
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function reactive(obj: any) {
+    if(isObject(obj)===false){
+        return console.warn("reactive 只能接受对象类型")
+    }
     return createReactive(obj, baseHandler, reactiveMap)
 }
 

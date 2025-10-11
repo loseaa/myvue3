@@ -715,19 +715,22 @@ function hmrAccept(bundle /*: ParcelRequire */ , id /*: string */ ) {
 
 },{}],"5CgLd":[function(require,module,exports,__globalThis) {
 var _reactive = require("@myvue3/reactive");
-const obj = (0, _reactive.ref)("sadwdasddasd");
+const obj = (0, _reactive.ref)({
+    name: 'zhangsan',
+    age: 18
+});
 // effect(() => {
 //     document.getElementById("app")!.innerText = obj.value.name + "---" + obj.value.age;
 //     console.log("effect run");
 // });
+let full = (0, _reactive.computed)(()=>{
+    return obj.value.name + '---' + obj.value.age;
+});
 (0, _reactive.effect)(()=>{
-    document.getElementById("app").innerText = obj.value + obj.value.name;
-    console.log("effect run");
+    document.getElementById('app').innerText = full.value;
 });
 setTimeout(()=>{
-    obj.value = {
-        name: "lisi"
-    };
+    obj.value.name = 'lisi';
 }, 1000);
 
 },{"@myvue3/reactive":"d6wj9"}],"d6wj9":[function(require,module,exports,__globalThis) {
@@ -736,20 +739,26 @@ parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "reactive", ()=>(0, _reactiveJs.reactive));
 parcelHelpers.export(exports, "effect", ()=>(0, _effectJs.effect));
 parcelHelpers.export(exports, "ref", ()=>(0, _refJs.ref));
+parcelHelpers.export(exports, "isRef", ()=>(0, _refJs.isRef));
+parcelHelpers.export(exports, "computed", ()=>(0, _computedJs.computed));
+parcelHelpers.export(exports, "activeEffect", ()=>(0, _effectJs.activeEffect));
 var _reactiveJs = require("./reactive.js");
 var _effectJs = require("./effect.js");
 var _refJs = require("./ref.js");
+var _computedJs = require("./computed.js");
 
-},{"./reactive.js":"lR483","./effect.js":"cxbi6","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd","./ref.js":"iBVQ3"}],"lR483":[function(require,module,exports,__globalThis) {
+},{"./reactive.js":"lR483","./effect.js":"cxbi6","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd","./ref.js":"iBVQ3","./computed.js":"781pU"}],"lR483":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "reactiveMap", ()=>reactiveMap);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 parcelHelpers.export(exports, "reactive", ()=>reactive);
+var _shares = require("@myvue3/shares");
 var _baseHandlerJs = require("./baseHandler.js");
 var _baseHandlerJsDefault = parcelHelpers.interopDefault(_baseHandlerJs);
 const reactiveMap = new WeakMap();
 function reactive(obj) {
+    if ((0, _shares.isObject)(obj) === false) return console.warn("reactive \u53EA\u80FD\u63A5\u53D7\u5BF9\u8C61\u7C7B\u578B");
     return createReactive(obj, (0, _baseHandlerJsDefault.default), reactiveMap);
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -763,7 +772,7 @@ function createReactive(obj, baseHandler, proxymap) {
     return proxy;
 }
 
-},{"./baseHandler.js":"1swtU","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd"}],"1swtU":[function(require,module,exports,__globalThis) {
+},{"./baseHandler.js":"1swtU","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd","@myvue3/shares":"3R1rQ"}],"1swtU":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 var _effectJs = require("./effect.js");
@@ -771,7 +780,6 @@ function createGet() {
     return (target, key)=>{
         // 收集依赖
         (0, _effectJs.track)(target, key);
-        console.log(target);
         return Reflect.get(target, key);
     };
 }
@@ -796,7 +804,9 @@ parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "activeEffect", ()=>activeEffect);
 parcelHelpers.export(exports, "track", ()=>track);
 parcelHelpers.export(exports, "triger", ()=>triger);
+parcelHelpers.export(exports, "ReactiveEffect", ()=>ReactiveEffect);
 parcelHelpers.export(exports, "effect", ()=>effect);
+var _depJs = require("./dep.js");
 var _reactiveJs = require("./reactive.js");
 var _shares = require("@myvue3/shares");
 let activeEffect = null;
@@ -809,7 +819,7 @@ function track(target, key) {
     }
     let deps = depsMap.get(key);
     if (!deps) {
-        deps = new Set();
+        deps = new (0, _depJs.Dep)().subscribers;
         depsMap.set(key, deps);
     }
     deps.add(activeEffect);
@@ -834,12 +844,17 @@ function triger(target, key) {
 }
 class ReactiveEffect {
     _fn;
-    constructor(fn){
+    scheduler;
+    constructor(fn, scheduler){
         this._fn = fn;
+        this.scheduler = scheduler;
     }
     run() {
         activeEffect = this;
-        return this._fn();
+        console.log(activeEffect);
+        let res = this._fn();
+        this.scheduler?.();
+        return res;
     }
 }
 function effect(fn) {
@@ -847,7 +862,7 @@ function effect(fn) {
     _effect.run();
 }
 
-},{"./reactive.js":"lR483","@myvue3/shares":"3R1rQ","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd"}],"3R1rQ":[function(require,module,exports,__globalThis) {
+},{"./reactive.js":"lR483","@myvue3/shares":"3R1rQ","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd","./dep.js":"1UJBH"}],"3R1rQ":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "isArray", ()=>(0, _utilsJs.isArray));
@@ -900,37 +915,117 @@ exports.export = function(dest, destName, get) {
     });
 };
 
-},{}],"iBVQ3":[function(require,module,exports,__globalThis) {
+},{}],"1UJBH":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "Dep", ()=>Dep);
+class Dep {
+    subscribers;
+    constructor(){
+        this.subscribers = new Set();
+    }
+    depend(effect) {
+        if (effect) this.subscribers.add(effect);
+    }
+    notify() {
+        this.subscribers.forEach((effect)=>{
+            effect.run();
+        });
+    }
+}
+
+},{"@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd"}],"iBVQ3":[function(require,module,exports,__globalThis) {
 var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
 parcelHelpers.defineInteropFlag(exports);
 parcelHelpers.export(exports, "ref", ()=>ref);
+parcelHelpers.export(exports, "isRef", ()=>isRef);
 var _shares = require("@myvue3/shares");
 var _reactiveJs = require("./reactive.js");
 var _utilsJs = require("@myvue3/shares/src/utils.js");
 var _effectJs = require("./effect.js");
+var _depJs = require("./dep.js");
 class refImpl {
     v;
     rawValue;
+    _v_isRef;
+    dep;
     constructor(v){
         this.v = v;
+        this._v_isRef = true;
+        this.dep = new (0, _depJs.Dep)();
         if ((0, _shares.isObject)(v)) this.rawValue = (0, _reactiveJs.reactive)(v);
         else this.rawValue = v;
     }
     get value() {
-        (0, _effectJs.track)(this, 'value');
+        this.trackRefValue();
         return this.rawValue;
     }
     set value(newValue) {
         if (!(0, _utilsJs.hasChanged)(this.rawValue, newValue)) return;
         if ((0, _shares.isObject)(newValue)) this.rawValue = (0, _reactiveJs.reactive)(newValue);
         else this.rawValue = newValue;
-        (0, _effectJs.triger)(this, 'value');
+        this.triggerRefValue();
+    }
+    trackRefValue() {
+        if (0, _effectJs.activeEffect) this.dep.depend((0, _effectJs.activeEffect));
+    }
+    triggerRefValue() {
+        this.dep.notify();
     }
 }
 function ref(v) {
+    if (v && v._v_isRef) return v;
     return new refImpl(v);
 }
+function isRef(ref) {
+    return !!(ref && ref._v_isRef);
+}
 
-},{"@myvue3/shares":"3R1rQ","./reactive.js":"lR483","@myvue3/shares/src/utils.js":"zZO8w","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd","./effect.js":"cxbi6"}]},["9Wd20","5CgLd"], "5CgLd", "parcelRequire4edf", {})
+},{"@myvue3/shares":"3R1rQ","./reactive.js":"lR483","@myvue3/shares/src/utils.js":"zZO8w","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd","./dep.js":"1UJBH","./effect.js":"cxbi6"}],"781pU":[function(require,module,exports,__globalThis) {
+var parcelHelpers = require("@parcel/transformer-js/src/esmodule-helpers.js");
+parcelHelpers.defineInteropFlag(exports);
+parcelHelpers.export(exports, "computed", ()=>computed);
+var _depJs = require("./dep.js");
+var _effectJs = require("./effect.js");
+function computed(getter) {
+    return new computedRefImpl(getter);
+}
+class computedRefImpl {
+    dirty = true;
+    _v_isRef = true;
+    _value;
+    dep = new (0, _depJs.Dep)();
+    _effect;
+    constructor(getter){
+        this._effect = new (0, _effectJs.ReactiveEffect)(getter, ()=>{
+            if (!this.dirty) {
+                this.dirty = true;
+                this.triggerComputedValue();
+            }
+        });
+    }
+    get value() {
+        if (this.dirty) {
+            // 这里两行的代码顺序不能变
+            // 要先收集当前的activeEffect  然后再this.effect.run()
+            // this.effect.run() 会修改activeEffect
+            this.trackComputedValue();
+            this._value = this._effect.run();
+            //    end
+            this.dirty = false;
+        }
+        return this._value;
+    }
+    // set value(newValue: any) {
+    // }
+    trackComputedValue() {
+        if (0, _effectJs.activeEffect) this.dep.depend((0, _effectJs.activeEffect));
+    }
+    triggerComputedValue() {
+        if (this.dep) this.dep.notify();
+    }
+}
+
+},{"./dep.js":"1UJBH","./effect.js":"cxbi6","@parcel/transformer-js/src/esmodule-helpers.js":"d7bnd"}]},["9Wd20","5CgLd"], "5CgLd", "parcelRequire4edf", {})
 
 //# sourceMappingURL=vue.655b222b.js.map

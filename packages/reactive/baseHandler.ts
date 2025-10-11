@@ -5,7 +5,6 @@ function createGet() {
     return (target: any, key: string) => {
         // 收集依赖
         track(target, key)
-        console.log(target);
         return Reflect.get(target, key)
     }
 }
